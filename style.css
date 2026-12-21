@@ -1,0 +1,401 @@
+/* ==========================================
+   BATCH 2: Page styles (cozy Christmas paper)
+   ========================================== */
+
+/* Reset: removes the browser's default spacing */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* The hidden attribute should always hide things */
+[hidden] {
+  display: none !important;
+}
+
+/* Colour variables: soft, hand-drawn Christmas colours */
+:root {
+  --paper: #f7eedf;
+  --card-paper: #fffaf2;
+  --red: #c9443b;
+  --red-dark: #9e2f28;
+  --green: #4f7d45;
+  --green-dark: #36603a;
+  --brown: #8b4a2f;
+  --tan: #e3cba9;
+  --gold: #e8b04a;
+  --ink: #5a3e30;
+}
+
+/* Cream paper with tiny dots */
+body {
+  font-family: 'Patrick Hand', cursive;
+  font-size: 18px;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(#e8d6bb 1.5px, transparent 2px);
+  background-size: 30px 30px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---------- Pine garland at the top ---------- */
+.garland-wrap {
+  height: 150px;
+  overflow: hidden;
+}
+
+.garland {
+  display: block;
+  width: 100%;
+  height: 150px;
+}
+
+/* ---------- Header ---------- */
+.top {
+  text-align: center;
+  margin: -20px 0 28px;
+  padding: 0 16px;
+}
+
+.top h1 {
+  font-family: 'Dancing Script', cursive;
+  font-weight: 700;
+  font-size: clamp(2.6rem, 8vw, 4.2rem);
+  line-height: 1.1;
+  color: var(--brown);
+}
+
+.top p {
+  margin-top: 6px;
+  font-size: 1.25rem;
+}
+
+/* ---------- Layout: form on the left, card on the right ---------- */
+.app {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 36px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+
+/* ---------- The form: a sheet of note paper ---------- */
+.panel {
+  position: relative;
+  width: 100%;
+  max-width: 410px;
+  padding: 30px 28px 28px;
+  background: var(--card-paper);
+  border: 2px solid var(--tan);
+  border-radius: 20px;
+  box-shadow: 0 14px 30px rgba(122, 74, 50, 0.15);
+}
+
+/* A dashed line inside the border, like stitching */
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1.5px dashed #e6c9a3;
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.panel label,
+.panel .label {
+  display: block;
+  font-family: 'Dancing Script', cursive;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--red);
+  margin: 14px 0 4px;
+}
+
+.panel label:first-child {
+  margin-top: 0;
+}
+
+.panel input,
+.panel select,
+.panel textarea {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 1.1rem;
+  color: var(--ink);
+  background: #ffffff;
+  border: 2px solid var(--tan);
+  border-radius: 14px;
+  outline: none;
+  resize: vertical;
+}
+
+.panel input:focus,
+.panel select:focus,
+.panel textarea:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px #e3eedb;
+}
+
+/* The "write my own" box sits right under its dropdown */
+.custom-input {
+  margin-top: 8px;
+}
+
+/* Small "Surprise me" button */
+.surprise-btn {
+  margin-top: 12px;
+  padding: 6px 18px;
+  font-family: inherit;
+  font-size: 1.1rem;
+  color: var(--red);
+  background: #fdecea;
+  border: 2px dashed var(--red);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.surprise-btn:hover {
+  background: #fbdcd8;
+}
+
+/* ---------- Design choices ---------- */
+.designs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.design-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.15;
+  color: var(--ink);
+  background: #ffffff;
+  border: 2px solid var(--tan);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.design-btn:hover {
+  transform: translateY(-3px);
+}
+
+/* The selected design gets the "active" class */
+.design-btn.active {
+  border-color: var(--red);
+  background: #fdecea;
+}
+
+/* ---------- Download button that "presses down" ---------- */
+.download-btn {
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px;
+  font-family: 'Dancing Script', cursive;
+  font-weight: 700;
+  font-size: 1.7rem;
+  color: #ffffff;
+  background: var(--red);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--red-dark);
+  transition: transform 0.1s;
+}
+
+.download-btn:hover {
+  background: #d4534a;
+}
+
+.download-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--red-dark);
+}
+
+/* Keyboard users can see where they are */
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ---------- Snowy scene at the bottom ---------- */
+.footer {
+  margin-top: 40px;
+  text-align: center;
+  background: #f4ede4;
+}
+
+.footer svg {
+  display: block;
+  width: 100%;
+  height: auto;            /* keeps the drawing's shape on any screen */
+  background: var(--paper);
+}
+
+.footer p {
+  padding: 4px 0 18px;
+  font-size: 1.1rem;
+  color: var(--brown);
+}
+
+/* ---------- The card (plain for now) ---------- */
+.card {
+  position: relative;      /* the drawings are placed inside it */
+  overflow: hidden;        /* hides anything that pokes outside */
+  width: 360px;
+  height: 450px;           /* 4:5 shape, great for Instagram */
+  border-radius: 18px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--card-paper);
+  box-shadow: 0 18px 40px rgba(122, 74, 50, 0.25);
+}
+
+.card-to {
+  font-size: 1.3rem;
+}
+
+.card-title {
+  font-family: 'Dancing Script', cursive;
+  font-weight: 700;
+  font-size: 2.7rem;
+  line-height: 1.1;
+  margin: 4px 0 10px;
+  color: var(--brown);
+}
+
+.card-message {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  white-space: pre-line;   /* keeps the line breaks you type */
+}
+
+.card-from {
+  font-size: 1.25rem;
+  margin-top: 12px;
+}
+
+/* Words sit above the drawings */
+.card p,
+.card h2 {
+  position: relative;
+  z-index: 2;
+}
+
+
+/* ==========================================
+   BATCH 3: Card designs
+   ========================================== */
+
+/* Every drawing fills the whole card, but starts hidden... */
+.decor {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* ...then only the one that matches the card's class shows */
+.card.santa  .decor-santa,
+.card.ribbon .decor-ribbon,
+.card.gifts  .decor-gifts,
+.card.jolly  .decor-jolly,
+.card.candy  .decor-candy,
+.card.stars  .decor-stars {
+  display: block;
+}
+
+/* Paper colour for each design (the mini previews use it too) */
+.santa  { background: #fbf3e6; }
+.ribbon { background: #f8eedc; }
+.gifts  { background: #fdfcfa; }
+.jolly  { background: #f8f6f3; }
+.candy  { background: #fffaf6; }
+.stars  { background: #fbf4e6; }
+
+/* 1. Santa & Reindeer: words inside the frame */
+.card.santa {
+  padding: 112px 40px 118px;
+}
+
+/* 2. Ribbon & Pine: words between the bow and the gingerbread house */
+.card.ribbon {
+  padding: 100px 44px 130px;
+}
+
+.card.ribbon .card-title {
+  color: var(--red);
+}
+
+/* 3. Gifts & Gingerbread: words at the top */
+.card.gifts {
+  justify-content: flex-start;
+  padding: 56px 40px 0;
+}
+
+.card.gifts .card-title {
+  color: var(--red);
+}
+
+/* 4. Jolly Santa: words under the garland */
+.card.jolly {
+  justify-content: flex-start;
+  padding: 118px 40px 0;
+}
+
+.card.jolly .card-title {
+  color: var(--red);
+}
+
+/* 5. Candy Cane */
+.card.candy {
+  padding: 136px 34px 96px;
+}
+
+.card.candy .card-title {
+  color: var(--red);
+}
+
+/* 6. Gold Stars */
+.card.stars {
+  padding: 96px 34px 90px;
+}
+
+.card.stars .card-title {
+  color: #b07d22;
+}
+
+/* ---------- Mini card previews inside the design buttons
+   (JavaScript copies each drawing in, in Batch 4) ---------- */
+.mini-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #eadbc5;
+}
+
+.mini-card .decor {
+  display: block;
+}
