@@ -291,7 +291,11 @@ async function makeCardImage() {
 
   const canvas = await html2canvas(card, {
     scale: 3,
-    backgroundColor: null
+    backgroundColor: null,
+    logging: false,
+    // Skip the 5 hidden designs: much faster on phones
+    ignoreElements: (el) =>
+      el.classList.contains('decor') && getComputedStyle(el).display === 'none'
   });
 
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -325,39 +329,127 @@ downloadBtn.addEventListener('click', async () => {
 });
 
 // 15. Share on WhatsApp
+// Phones only open the share menu straight after a tap. Drawing the card
+// takes a few seconds on a phone, which is too long, so we draw it ahead
+// of time (whenever the card changes) and share it the moment you tap.
 const shareBtn = document.getElementById('shareBtn');
 const shareLabel = shareBtn.lastChild; // the text after the icon
+const canShareFiles = !!(navigator.canShare && window.File);
 
-shareBtn.addEventListener('click', async () => {
-  shareBtn.disabled = true;
-  shareLabel.textContent = ' Getting it ready...';
+let readyFile = null;      // the finished picture, if it matches the card
+let preparing = null;      // the drawing in progress, if any
+let prepareTimer = null;
 
+function setShareLabel(text) {
+  shareLabel.textContent = ' ' + text;
+}
+
+function shareText() {
   const siteLink = location.href.split('#')[0];
-  const text = `${cardTitle.textContent}! I made you a card 🎄 Make your own: ${siteLink}`;
+  return `${cardTitle.textContent}! I made you a card 🎄 Make your own: ${siteLink}`;
+}
 
-  try {
-    const blob = await makeCardImage();
+function prepareShareFile() {
+  const job = makeCardImage().then((blob) => {
     const file = new File([blob], 'christmas-card.png', { type: 'image/png' });
+    if (preparing === job) readyFile = file; // ignore if the card changed meanwhile
+    return file;
+  });
+  preparing = job;
+  return job;
+}
 
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      // Phones: opens the share sheet with the picture attached; pick WhatsApp
-      await navigator.share({ files: [file], text });
-    } else {
-      // Computers: WhatsApp links can't carry a picture, so save the card
-      // and open WhatsApp with the message ready. Attach the saved image there.
-      saveImage(blob);
-      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-      alert('Your card was downloaded. Attach it in the WhatsApp chat that just opened.');
-    }
+// When the card changes, throw away the old picture and draw a new one
+// once the person stops typing for a moment
+function cardChanged() {
+  readyFile = null;
+  preparing = null;
+  if (!canShareFiles) return;
+  clearTimeout(prepareTimer);
+  prepareTimer = setTimeout(prepareShareFile, 1200);
+}
 
+new MutationObserver(cardChanged).observe(cardText, {
+  childList: true,
+  characterData: true,
+  subtree: true
+});
+designButtons.forEach((button) => button.addEventListener('click', cardChanged));
+document.fonts.ready.then(cardChanged);
+
+// Desktop, or a phone that can't share pictures: download the card and
+// open WhatsApp with the message, so they can attach the picture there
+async function shareByDownload(waWindow) {
+  const blob = await makeCardImage();
+  saveImage(blob);
+  const waUrl = 'https://wa.me/?text=' + encodeURIComponent(shareText());
+  if (waWindow) waWindow.location = waUrl;
+  else location.href = waUrl;
+  counter('hit', 'shares');
+  setTimeout(() => {
+    alert('Your card was downloaded. Attach it in the WhatsApp chat.');
+  }, 300);
+}
+
+async function shareNow(file) {
+  try {
+    await navigator.share({ files: [file], text: shareText() });
     counter('hit', 'shares');
+    setShareLabel('Share on WhatsApp');
   } catch (err) {
-    // err.name 'AbortError' means the user closed the share sheet: not a problem
-    if (err.name !== 'AbortError') {
-      alert('Sorry, the card could not be shared. Please try again.');
+    if (err.name === 'AbortError') {
+      // They closed the share menu: nothing wrong
+      setShareLabel('Share on WhatsApp');
+    } else if (err.name === 'NotAllowedError') {
+      // The browser wanted a fresh tap; the picture is ready, so one more tap works
+      setShareLabel('Ready! Tap to send');
+    } else {
+      setShareLabel('Share on WhatsApp');
+      await shareByDownload(null);
     }
   }
+}
 
+shareBtn.addEventListener('click', async () => {
+  // Phone with the picture already drawn: open the share menu right away
+  if (canShareFiles && readyFile && navigator.canShare({ files: [readyFile] })) {
+    shareNow(readyFile);
+    return;
+  }
+
+  // Phone that can share pictures, but the picture isn't ready yet:
+  // finish drawing it, then ask for one more tap
+  if (canShareFiles) {
+    shareBtn.disabled = true;
+    setShareLabel('Getting it ready...');
+    try {
+      const file = readyFile || await (preparing || prepareShareFile());
+      readyFile = file;
+      if (navigator.canShare({ files: [file] })) {
+        setShareLabel('Ready! Tap to send');
+      } else {
+        setShareLabel('Share on WhatsApp');
+        await shareByDownload(null);
+      }
+    } catch (err) {
+      setShareLabel('Share on WhatsApp');
+      alert('Sorry, the card could not be made. Please try again.');
+    }
+    shareBtn.disabled = false;
+    return;
+  }
+
+  // Desktop: open the WhatsApp tab now (during the click, so it isn't
+  // blocked as a pop-up), then fill it in once the card is downloaded
+  const waWindow = window.open('', '_blank');
+  shareBtn.disabled = true;
+  setShareLabel('Getting it ready...');
+  try {
+    await shareByDownload(waWindow);
+  } catch (err) {
+    if (waWindow) waWindow.close();
+    alert('Sorry, the card could not be made. Please try again.');
+  }
   shareBtn.disabled = false;
-  shareLabel.textContent = ' Share on WhatsApp';
+  setShareLabel('Share on WhatsApp');
 });
