@@ -13,7 +13,11 @@
        Patrick Hand for the hand-written text -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <!-- Loaded without blocking the page: if Google Fonts is slow or blocked
+       on someone's network, the site still opens straight away with
+       normal fonts, and switches to the pretty ones when they arrive -->
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet"></noscript>
 
   <!-- External CSS: all the styles live in style.css -->
   <link rel="stylesheet" href="style.css"> <!-- added in batch 2 -->
@@ -1000,7 +1004,14 @@
   </footer>
   <!-- BATCH 2 END -->
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script> <!-- added in batch 6 -->
+  <noscript>
+    <p style="text-align:center;padding:1rem;font-size:1.1rem;">
+      This card maker needs JavaScript. Please open the link in Chrome, Safari or Firefox.
+    </p>
+  </noscript>
+
+  <!-- html2canvas (turns the card into a picture) is stored in this site's
+       own vendor folder and loaded by script.js only when it is needed -->
   <script src="script.js"></script> <!-- added in batch 4 -->
 </body>
 </html>
