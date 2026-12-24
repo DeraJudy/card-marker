@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Christmas Card Maker</title>
 
+  <!-- Christmas tree icon in the browser tab -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="theme-color" content="#c9443b">
+
   <!-- Google Fonts: Dancing Script for the pretty titles,
        Patrick Hand for the hand-written text -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,6 +111,13 @@
   <header class="top">
     <h1>Christmas Card Maker</h1>
     <p>Pick a greeting, choose a design and download your card.</p>
+
+    <!-- Site stats: filled in by script.js -->
+    <ul class="stats" aria-label="Site stats">
+      <li><span class="stat-num" id="statVisits">–</span> visits</li>
+      <li><span class="stat-num" id="statDownloads">–</span> downloads</li>
+      <li><span class="stat-num" id="statShares">–</span> shares</li>
+    </ul>
   </header>
 
   <main class="app">
@@ -157,7 +168,13 @@
         <button class="design-btn" data-theme="stars">Gold Stars</button>
       </div>
 
-      <button id="downloadBtn" class="download-btn">Download card</button>
+      <div class="actions">
+        <button type="button" id="downloadBtn" class="download-btn">Download card</button>
+        <button type="button" id="shareBtn" class="share-btn">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+          Share on WhatsApp
+        </button>
+      </div>
     </section>
 
     <!-- RIGHT SIDE: the card preview -->
@@ -827,11 +844,13 @@
 
         <!-- BATCH 3 END -->
 
-        <!-- The words on the card -->
-        <p class="card-to" id="cardTo">Dear Ada,</p>
-        <h2 class="card-title" id="cardTitle">Merry Christmas</h2>
-        <p class="card-message" id="cardMessage">Wishing you a cozy Christmas full of love, laughter and good code!</p>
-        <p class="card-from" id="cardFrom">With love, Dera</p>
+        <!-- The words on the card (shrink to fit when the message is long) -->
+        <div class="card-text" id="cardText">
+          <p class="card-to" id="cardTo">Dear Ada,</p>
+          <h2 class="card-title" id="cardTitle">Merry Christmas</h2>
+          <p class="card-message" id="cardMessage">Wishing you a cozy Christmas full of love, laughter and good code!</p>
+          <p class="card-from" id="cardFrom">With love, Dera</p>
+        </div>
       </div>
     </section>
 
@@ -977,7 +996,7 @@
       <path d="M634 120H646M640 114V126M637 117L643 123M643 117L637 123" stroke="#e8b04a" stroke-width="1.2" stroke-linecap="round"/>
       <path d="M1054 40H1066M1060 34V46M1057 37L1063 43M1063 37L1057 43" stroke="#e8b04a" stroke-width="1.2" stroke-linecap="round"/>
     </svg>
-    <p>Made with love in class</p>
+    <p>Made with love</p>
   </footer>
   <!-- BATCH 2 END -->
 

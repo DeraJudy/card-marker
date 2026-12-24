@@ -269,33 +269,40 @@ select:focus-visible {
   box-shadow: 0 18px 40px rgba(122, 74, 50, 0.25);
 }
 
+/* All the words live in one box. script.js lowers --text-scale
+   when a long message would spill out of the card's frame. */
+.card-text {
+  --text-scale: 1;
+  width: 100%;
+  overflow-wrap: anywhere;   /* very long words wrap instead of poking out */
+}
+
 .card-to {
-  font-size: 1.3rem;
+  font-size: calc(1.3rem * var(--text-scale));
 }
 
 .card-title {
   font-family: 'Dancing Script', cursive;
   font-weight: 700;
-  font-size: 2.7rem;
+  font-size: calc(2.7rem * var(--text-scale));
   line-height: 1.1;
-  margin: 4px 0 10px;
+  margin: calc(4px * var(--text-scale)) 0 calc(10px * var(--text-scale));
   color: var(--brown);
 }
 
 .card-message {
-  font-size: 1.25rem;
+  font-size: calc(1.25rem * var(--text-scale));
   line-height: 1.35;
   white-space: pre-line;   /* keeps the line breaks you type */
 }
 
 .card-from {
-  font-size: 1.25rem;
-  margin-top: 12px;
+  font-size: calc(1.25rem * var(--text-scale));
+  margin-top: calc(12px * var(--text-scale));
 }
 
 /* Words sit above the drawings */
-.card p,
-.card h2 {
+.card-text {
   position: relative;
   z-index: 2;
 }
@@ -350,7 +357,7 @@ select:focus-visible {
 /* 3. Gifts & Gingerbread: words at the top */
 .card.gifts {
   justify-content: flex-start;
-  padding: 56px 40px 0;
+  padding: 56px 40px 222px;
 }
 
 .card.gifts .card-title {
@@ -360,7 +367,7 @@ select:focus-visible {
 /* 4. Jolly Santa: words under the garland */
 .card.jolly {
   justify-content: flex-start;
-  padding: 118px 40px 0;
+  padding: 118px 40px 132px;   /* bottom space keeps words off the Santa drawing */
 }
 
 .card.jolly .card-title {
@@ -398,4 +405,77 @@ select:focus-visible {
 
 .mini-card .decor {
   display: block;
+}
+
+
+/* ==========================================
+   Share, stats
+   ========================================== */
+
+/* Download + WhatsApp buttons */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.actions .download-btn {
+  margin-top: 0;
+}
+
+.share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 1.3rem;
+  color: #ffffff;
+  background: #25a35a;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #1b7a43;
+  transition: transform 0.1s;
+}
+
+.share-btn:hover {
+  background: #2bb565;
+}
+
+.share-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #1b7a43;
+}
+
+.download-btn:disabled,
+.share-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Little counters under the title */
+.stats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  list-style: none;
+}
+
+.stats li {
+  padding: 4px 14px;
+  font-size: 1.05rem;
+  background: var(--card-paper);
+  border: 2px dashed var(--tan);
+  border-radius: 999px;
+}
+
+.stat-num {
+  font-weight: bold;
+  color: var(--red);
 }

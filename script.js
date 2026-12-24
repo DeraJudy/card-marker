@@ -211,23 +211,153 @@ surpriseBtn.addEventListener('click', () => {
   messageSelect.dispatchEvent(new Event('change'));
 });
 
-// 11. Download card as an image
-const downloadBtn = document.getElementById('downloadBtn');
+// 11. Shrink the words when a long message would spill out of the card
+const cardText = document.getElementById('cardText');
 
-downloadBtn.addEventListener('click', async () => {
-  downloadBtn.textContent = 'Making your card...';
+function fitCardText() {
+  const style = getComputedStyle(card);
+  const room = card.clientHeight
+    - parseFloat(style.paddingTop)
+    - parseFloat(style.paddingBottom);
 
+  // Start at full size, then step down until everything fits
+  let scale = 1;
+  cardText.style.setProperty('--text-scale', scale);
+
+  while (cardText.offsetHeight > room && scale > 0.4) {
+    scale -= 0.04;
+    cardText.style.setProperty('--text-scale', scale.toFixed(2));
+  }
+}
+
+// Re-fit whenever any of the words change...
+new MutationObserver(fitCardText).observe(cardText, {
+  childList: true,
+  characterData: true,
+  subtree: true
+});
+
+// ...when the design changes (each design has a different frame)...
+designButtons.forEach((button) => {
+  button.addEventListener('click', fitCardText);
+});
+
+// ...and once the handwriting fonts have loaded
+document.fonts.ready.then(fitCardText);
+fitCardText();
+
+// 12. Site counters (visits, downloads, shares)
+// Uses Abacus, a free counter service, so everyone sees the same totals.
+const COUNTER_URL = 'https://abacus.jasoncameron.dev';
+const COUNTER_NAMESPACE = 'xmas-cards-82b987892efa';
+
+const statEls = {
+  visits: document.getElementById('statVisits'),
+  downloads: document.getElementById('statDownloads'),
+  shares: document.getElementById('statShares')
+};
+
+function showStat(key, value) {
+  statEls[key].textContent = Number(value).toLocaleString();
+}
+
+// action is 'hit' (add one) or 'get' (just read)
+async function counter(action, key) {
+  try {
+    const res = await fetch(`${COUNTER_URL}/${action}/${COUNTER_NAMESPACE}/${key}`);
+    if (res.status === 404) return showStat(key, 0); // nobody has done it yet
+    if (!res.ok) return;
+    const data = await res.json();
+    showStat(key, data.value);
+  } catch (err) {
+    // Counter service unreachable: the card maker still works
+  }
+}
+
+// Count a visit once per browser session, so refreshing doesn't add more
+if (!sessionStorage.getItem('counted-visit')) {
+  sessionStorage.setItem('counted-visit', 'yes');
+  counter('hit', 'visits');
+} else {
+  counter('get', 'visits');
+}
+counter('get', 'downloads');
+counter('get', 'shares');
+
+// 13. Turn the card into a PNG image
+async function makeCardImage() {
   await document.fonts.ready;
+  fitCardText();
 
   const canvas = await html2canvas(card, {
     scale: 3,
     backgroundColor: null
   });
 
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+}
+
+function saveImage(blob) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.download = 'christmas-card.png';
-  link.href = canvas.toDataURL('image/png');
+  link.href = url;
   link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
+// 14. Download button
+const downloadBtn = document.getElementById('downloadBtn');
+
+downloadBtn.addEventListener('click', async () => {
+  downloadBtn.disabled = true;
+  downloadBtn.textContent = 'Making your card...';
+
+  try {
+    saveImage(await makeCardImage());
+    counter('hit', 'downloads');
+  } catch (err) {
+    alert('Sorry, the card could not be made. Please try again.');
+  }
+
+  downloadBtn.disabled = false;
   downloadBtn.textContent = 'Download card';
+});
+
+// 15. Share on WhatsApp
+const shareBtn = document.getElementById('shareBtn');
+const shareLabel = shareBtn.lastChild; // the text after the icon
+
+shareBtn.addEventListener('click', async () => {
+  shareBtn.disabled = true;
+  shareLabel.textContent = ' Getting it ready...';
+
+  const siteLink = location.href.split('#')[0];
+  const text = `${cardTitle.textContent}! I made you a card 🎄 Make your own: ${siteLink}`;
+
+  try {
+    const blob = await makeCardImage();
+    const file = new File([blob], 'christmas-card.png', { type: 'image/png' });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      // Phones: opens the share sheet with the picture attached; pick WhatsApp
+      await navigator.share({ files: [file], text });
+    } else {
+      // Computers: WhatsApp links can't carry a picture, so save the card
+      // and open WhatsApp with the message ready. Attach the saved image there.
+      saveImage(blob);
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+      alert('Your card was downloaded. Attach it in the WhatsApp chat that just opened.');
+    }
+
+    counter('hit', 'shares');
+  } catch (err) {
+    // err.name 'AbortError' means the user closed the share sheet: not a problem
+    if (err.name !== 'AbortError') {
+      alert('Sorry, the card could not be shared. Please try again.');
+    }
+  }
+
+  shareBtn.disabled = false;
+  shareLabel.textContent = ' Share on WhatsApp';
 });
